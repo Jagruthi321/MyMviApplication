@@ -9,16 +9,22 @@ import javax.inject.Inject
 class UserRepository @Inject constructor(
     private val apiService: ApiService
 ) {
-    // suspend function for GET API
+
     suspend fun getUser(): User {
         return apiService.getUser()
     }
-
-    // suspend function for POST API
-    suspend fun createPost(): PostResponse {
+    /*suspend fun createPost(): PostResponse {
         val request = PostRequest(
-            title = "Hello from MVI",
+            title = "Hello",
             body = "This is a test post",
+            userId = 5
+        )
+        return apiService.createPost(request)
+    }*/
+    suspend fun createPost(title: String, body: String): PostResponse {
+        val request = PostRequest(
+            title = title,
+            body = body,
             userId = 1
         )
         return apiService.createPost(request)

@@ -17,38 +17,32 @@ class MainViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<UserUiState>(UserUiState.Idle)
     val uiState: StateFlow<UserUiState> = _uiState
 
-    // UI sends user actions here
     fun handleIntent(intent: UserIntent) {
         when (intent) {
             is UserIntent.FetchUser -> fetchUser()
-            is UserIntent.CreatePost -> createPost()
-        }
+            is UserIntent.CreatePost -> createPost(intent.title, intent.body) }
     }
 
     private fun fetchUser() {
-        viewModelScope.launch {              // wakes up suspend function
+        viewModelScope.launch {
             _uiState.value = UserUiState.Loading
-
             try {
-                val user = repository.getUser()   // calls suspend fun
-                _uiState.value = UserUiState.UserSuccess(user)  // happy path
-
+                val user = repository.getUser()
+                _uiState.value = UserUiState.UserSuccess(user)
             } catch (e: Exception) {
-                _uiState.value = UserUiState.Error("Error: ${e.message}")  // failure path
+                _uiState.value = UserUiState.Error("Error: ${e.message}")
             }
         }
     }
 
-    private fun createPost() {
+    private fun createPost(title: String, body: String) {
         viewModelScope.launch {
             _uiState.value = UserUiState.Loading
-
             try {
-                val post = repository.createPost()
-                _uiState.value = UserUiState.PostSuccess(post)  // happy path
-
+                val post = repository.createPost(title, body)  // pass to repository
+                _uiState.value = UserUiState.PostSuccess(post)
             } catch (e: Exception) {
-                _uiState.value = UserUiState.Error("Error: ${e.message}")  // failure path
+                _uiState.value = UserUiState.Error("Error: ${e.message}")
             }
         }
     }
